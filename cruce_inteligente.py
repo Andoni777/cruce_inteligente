@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 import RPi.GPIO as GPIO
-from gpiozero import LED
 from time import sleep
 import multiprocessing
 import time
 from queue import Queue
 from threading import Event, Thread, Timer
 GPIO.setmode(GPIO.BCM)
-from gpiozero import Buzzer, Button, LED
+from gpiozero import Buzzer, Button, LED, LightSensor
 
 #declaracion de pines
 ledCocheRojo = LED(17)
@@ -26,8 +25,7 @@ GPIO.setup(botonPeatonDer, GPIO.IN, pull_up_down=GPIO.PUD_UP)
 contador = 0
 
 buzzer = Buzzer(16)
-
-#bool noche = False
+sensorLuz = LightSensor(18)
 
 def boton_presionado(canal):
     global contador
@@ -40,8 +38,6 @@ def boton_presionado(canal):
 
 GPIO.add_event_detect(botonPeatonIzq, GPIO.FALLING, callback=boton_presionado, bouncetime=300)
 GPIO.add_event_detect(botonPeatonDer, GPIO.FALLING, callback=boton_presionado, bouncetime=300)
-
-
 
 def coche_si_persona_no():
     print("Coche Si Persona No")
@@ -95,14 +91,19 @@ def cocheNoPersonaNoFinal():
     ledPeatonRojo.on()
     sleep(1)
 
+def hilo_ldr():
+    while True:
+        print("Valor del sensor de luz:", sensorLuz.value)
+        sleep(0.5)
+
 def main():
     global contador
-    
+    hilo_ldr()
     try:
         while True:
            
             coche_si_persona_no()
-
+            
             if (contador == 1):  # condición para detectar si hay una persona esperando
                 
                 proceso_semaforo = multiprocessing.Process(target=proceso_cocheNoPersonaSi)
@@ -123,16 +124,12 @@ def main():
 
                 print("Procesos completados para el cruce de peatones y el sonido del buzzer")
 
-
                 cocheNoPersonaNoFinal()
                 coche_si_persona_no()
                 print("Contador En CoolDown espere 10s")
                 sleep(10)  # Pequeña pausa para evitar rebotes
                 contador = 0  # Reiniciar el contador después de que la persona haya cruzado
                 print("Contador Reiniciado:", contador)
-            
-            
-
             
     except KeyboardInterrupt:
         print("Programa interrumpido por el usuario.")
@@ -143,8 +140,7 @@ def main():
         ledCocheRojo.off()
         ledPeatonRojo.off()
         ledPeatonVerde.off()
+        buzzer.off()   
       
-     
-
 if __name__ == "__main__":
     main()
