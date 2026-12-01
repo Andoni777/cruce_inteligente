@@ -44,6 +44,7 @@ GPIO.add_event_detect(botonPeatonDer, GPIO.FALLING, callback=boton_presionado, b
 
 
 def coche_si_persona_no():
+    print("Coche Si Persona No")
     ledCocheVerde.on()
     ledCocheAmbar.off()
     ledCocheRojo.off()
@@ -52,6 +53,7 @@ def coche_si_persona_no():
     sleep(2)
 
 def cocheSiPrecaucionPersonaNo():
+    print("Coche Si Precaucion Persona No")
     ledCocheVerde.off()
     for i in range(5):
         ledCocheAmbar.on()
@@ -60,52 +62,72 @@ def cocheSiPrecaucionPersonaNo():
         sleep(0.5)
 
 def cocheNoPersonaNo():
+    print("Coche No Persona No")
     ledCocheAmbar.off()
     ledCocheRojo.on()
     sleep(3)
 
-def  cocheNoPersonaSi():
+def proceso_cocheNoPersonaSi():
+    print("Coche No Persona Si")
     ledCocheVerde.off()
     ledCocheAmbar.off()
     ledCocheRojo.on()
     ledPeatonRojo.off()
     ledPeatonVerde.on()
-    sleep(2)
 
-def cocheNoPersonaSiPrisa():      
+    sleep(2)
     for i in range(3):
         ledPeatonVerde.on()
-        buzzer.on()
         sleep(0.5)
         ledPeatonVerde.off()
+        sleep(0.5)   
+
+def proceso_buzzer_sonido():
+    for i in range(5):
+        buzzer.on()
+        sleep(0.4)
         buzzer.off()
-        sleep(0.5)        
+        sleep(0.6)
     
 def cocheNoPersonaNoFinal():
+    print("Coche No Persona No Final")
     ledPeatonVerde.off()
     ledPeatonRojo.on()
-    sleep(3)
+    sleep(1)
 
 def main():
     global contador
+    
     try:
         while True:
            
             coche_si_persona_no()
 
-            if (contador == 1):  # Aquí puedes agregar la condición para detectar si hay una persona esperando
+            if (contador == 1):  # condición para detectar si hay una persona esperando
+                
+                proceso_semaforo = multiprocessing.Process(target=proceso_cocheNoPersonaSi)
+                proceso_zumbador = multiprocessing.Process(target=proceso_buzzer_sonido)
+                
                 cocheSiPrecaucionPersonaNo()
 
                 cocheNoPersonaNo()
 
-                cocheNoPersonaSi()
+                # Iniciar los procesos para el cruce de peatones y el sonido del buzzer
+                proceso_semaforo.start()
+                proceso_zumbador.start()
 
-                cocheNoPersonaSiPrisa()
+                print("Procesos iniciados para el cruce de peatones y el sonido del buzzer")
+
+                proceso_semaforo.join()  # Esperar a que el proceso del semáforo termine
+                proceso_zumbador.join()  # Esperar a que el proceso del buzzer termine 
+
+                print("Procesos completados para el cruce de peatones y el sonido del buzzer")
+
 
                 cocheNoPersonaNoFinal()
                 coche_si_persona_no()
-                print("Contador En CoolDown espere 15s")
-                sleep(15)  # Pequeña pausa para evitar rebotes
+                print("Contador En CoolDown espere 10s")
+                sleep(10)  # Pequeña pausa para evitar rebotes
                 contador = 0  # Reiniciar el contador después de que la persona haya cruzado
                 print("Contador Reiniciado:", contador)
             
