@@ -74,7 +74,7 @@ def boton_presionado(canal):
 GPIO.add_event_detect(botonPeatonIzq, GPIO.FALLING, callback=boton_presionado, bouncetime=300)
 GPIO.add_event_detect(botonPeatonDer, GPIO.FALLING, callback=boton_presionado, bouncetime=300)
 
-def coche_si_persona_no():
+def sem_coche_verde():
     print("Coche Si Persona No")
     ledCocheVerde.on()
     ledCocheAmbar.off()
@@ -83,7 +83,7 @@ def coche_si_persona_no():
     ledPeatonVerde.off()
     sleep(1)
 
-def cocheSiPrecaucionPersonaNo():
+def sem_ambar():
     print("Coche Si Precaucion Persona No")
     ledCocheVerde.off()
     for i in range(5):
@@ -92,13 +92,13 @@ def cocheSiPrecaucionPersonaNo():
         ledCocheAmbar.off()
         sleep(0.5)
 
-def cocheNoPersonaNo():
+def sem_coche_y_peaton_rojo():
     print("Coche No Persona No")
     ledCocheAmbar.off()
     ledCocheRojo.on()
     sleep(3)
 
-def proceso_cocheNoPersonaSi():
+def sem_coche_rojo():
     print("Coche No Persona Si")
     ledCocheVerde.off()
     ledCocheAmbar.off()
@@ -113,20 +113,20 @@ def proceso_cocheNoPersonaSi():
         ledPeatonVerde.off()
         sleep(0.5)   
 
-def proceso_buzzer_sonido():
+def proceso_buzzer():
     for i in range(5):
         buzzer.on()
         sleep(0.4)
         buzzer.off()
         sleep(0.6)
     
-def cocheNoPersonaNoFinal():
+def sem_peaton_rojo():
     print("Coche No Persona No Final")
     ledPeatonVerde.off()
     ledPeatonRojo.on()
     sleep(1)
 
-def modo_nocturnidad():
+def modo_noche():
     print("Modo Noche Activado")
     
     ledCocheVerde.off()
@@ -150,18 +150,18 @@ def main():
         while True:
 
             if (leer_luz()[0] - leer_luz()[1] < 200):  # condición para detectar si es de noche
-                modo_nocturnidad()
+                modo_noche()
             else:
-                coche_si_persona_no()
+                sem_coche_verde()
                 
             if (variable_botones == True):  # condición para detectar si han pulsado un boton
                 
-                proceso_semaforo = multiprocessing.Process(target=proceso_cocheNoPersonaSi)
-                proceso_zumbador = multiprocessing.Process(target=proceso_buzzer_sonido)
+                proceso_semaforo = multiprocessing.Process(target=sem_coche_rojo)
+                proceso_zumbador = multiprocessing.Process(target=proceso_buzzer)
                 
-                cocheSiPrecaucionPersonaNo()
+                sem_ambar()
 
-                cocheNoPersonaNo()
+                sem_coche_y_peaton_rojo()
 
                 # Iniciar los procesos para el cruce de peatones y el sonido del buzzer
                 proceso_semaforo.start()
@@ -174,8 +174,8 @@ def main():
 
                 print("Procesos completados para el cruce de peatones y el sonido del buzzer")
 
-                cocheNoPersonaNoFinal()
-                coche_si_persona_no()
+                sem_peaton_rojo()
+                sem_coche_verde()
                 print("Contador En CoolDown espere 10s")
                 sleep(10)  # Pequeña pausa para evitar rebotes
                 variable_botones = 0  # Reiniciar el contador después de que la persona haya cruzado
